@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casio JS-40B - Fully Working Calculator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e8f4f8, #d1e7ed);
+            font-family: 'Roboto', sans-serif;
+            padding: 20px;
+        }
+
+        .calculator-body {
+            width: 380px;
+            height: 520px;
+            background: linear-gradient(145deg, #a8c8dc 0%, #8bb4d0 20%, #7ba8c4 50%, #6a9cb8 80%, #5990ac 100%);
+            border-radius: 25px 25px 15px 15px;
+            padding: 15px 18px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.15),
+                0 15px 35px rgba(0, 0, 0, 0.1),
+                inset 0 2px 0 rgba(255, 255, 255, 0.4),
+                inset 0 -2px 0 rgba(0, 0, 0, 0.1);
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .top-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            height: 25px;
+        }
+
+        .brand-name {
+            font-family: 'Roboto', sans-serif;
+            font-size: 18px;
+            font-weight: 900;
+            color: #2c4a5c;
+            letter-spacing: 2px;
+        }
+
+        .model-info {
+            font-family: 'Roboto', sans-serif;
+            font-size: 12px;
+            color: #3a5a6c;
+            font-weight: bold;
+        }
+
+        .solar-panel {
+            width: 120px;
+            height: 30px;
+            background: linear-gradient(145deg, #2d1810, #1a0f08);
+            border-radius: 6px;
+            margin: 0 auto 12px auto;
+            box-shadow: 
+                inset 0 2px 4px rgba(0, 0, 0, 0.5),
+                0 1px 2px rgba(255, 255, 255, 0.2);
+            border: 1px solid #0d0604;
+        }
+
+        .lcd-container {
+            width: 340px;
+            height: 75px;
+            background: linear-gradient(145deg, #c8d8c8, #b5c5b5);
+            border: 3px inset #9aaa9a;
+            border-radius: 8px;
+            margin: 0 auto 15px auto;
+            padding: 10px 15px;
+            position: relative;
+            box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .lcd-display {
+            width: 100%;
+            height: 100%;
+            background: #a8b8a8;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 10px;
+            font-family: 'Orbitron', monospace;
+            font-size: 24px;
+            font-weight: 900;
+            color: #1a1a1a;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+            letter-spacing: 1px;
+            overflow: hidden;
+        }
+
+        .lcd-indicators {
+            position: absolute;
+            top: 3px;
+            left: 10px;
+            font-size: 7px;
+            color: #4a4a4a;
+            display: flex;
+            gap: 12px;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            height: 320px;
+        }
+
+        .calc-button {
+            border: none;
+            border-radius: 6px;
+            font-family: 'Roboto', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.08s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 13px;
+            box-shadow: 
+                0 3px 6px rgba(0, 0, 0, 0.1),
+                0 2px 4px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            user-select: none;
+        }
+
+        .calc-button:active {
+            transform: scale(0.94);
+            box-shadow: 
+                0 1px 3px rgba(0, 0, 0, 0.2),
+                inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-function {
+            background: linear-gradient(145deg, #b8d0e6, #a0c0db);
+            color: #2c4a5c;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-function:hover {
+            background: linear-gradient(145deg, #c8e0f6, #b0d0eb);
+        }
+
+        .btn-number {
+            background: linear-gradient(145deg, #ffffff, #f0f8ff);
+            color: #2c4a5c;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-number:hover {
+            background: linear-gradient(145deg, #ffffff, #ffffff);
+        }
+
+        .btn-clear {
+            background: linear-gradient(145deg, #ff8a80, #ff5722);
+            color: white;
+        }
+
+        .btn-ac {
+            background: linear-gradient(145deg, #ff6b6b, #e53e3e);
+            color: white;
+        }
+
+        .btn-equals {
+            background: linear-gradient(145deg, #81c784, #4caf50);
+            color: white;
+            grid-row: span 2;
+            font-size: 16px;
+        }
+
+        .small-text { font-size: 9px; line-height: 1.1; }
+        .large-text { font-size: 14px; font-weight: 900; }
+
+        .memory-indicator {
+            position: absolute;
+            top: 5px;
+            right: 15px;
+            font-size: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #ff0000 !important;
+            animation: blink 0.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.5; }
+        }
+
+        @keyframes buttonPress {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.92); }
+            100% { transform: scale(1); }
+        }
+
+        .calc-button.pressed {
+            animation: buttonPress 0.15s ease-in-out;
+        }
+
+        @media (max-width: 500px) {
+            .calculator-body {
+                width: 340px;
+                height: 480px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-body">
+        <div class="top-section">
+            <div class="brand-name">CASIO</div>
+            <div class="model-info">JS-40B <span style="font-size: 10px;">14</span><br><span style="font-size: 9px;">DIGITS</span></div>
+        </div>
+        
+        <div class="solar-panel"></div>
+        
+        <div class="lcd-container">
+            <div class="lcd-indicators">
+                <span>E CUT S/A</span>
+                <span>4 3 2 1 0 ADD1</span>
+                <span style="margin-left: 80px;">TAX RATE</span>
+            </div>
+            <div class="lcd-display" id="display">0</div>
+            <div class="memory-indicator" id="memory-indicator" style="display: none;">M</div>
+        </div>
+        
+        <div class="button-grid">
+            <!-- Row 1 -->
+            <div></div><div></div><div></div>
+            <button class="calc-button btn-function small-text" onclick="taxFunction('minus')">TAX-</button>
+            <button class="calc-button btn-function small-text" onclick="taxFunction('plus')">TAX+</button>
+            
+            <!-- Row 2 -->
+            <button class="calc-button btn-function small-text" onclick="modeFunction()">MODE</button>
+            <button class="calc-button btn-function" onclick="percentFunction()">%</button>
+            <button class="calc-button btn-function" onclick="sqrtFunction()">√</button>
+            <button class="calc-button btn-function" onclick="backspaceFunction()">►</button>
+            <button class="calc-button btn-function small-text" onclick="grandTotalFunction()">GT</button>
+            
+            <!-- Row 3 -->
+            <button class="calc-button btn-function small-text" onclick="memoryClearFunction()">MC</button>
+            <button class="calc-button btn-function small-text" onclick="memoryRecallFunction()">MR</button>
+            <button class="calc-button btn-function small-text" onclick="memoryMinusFunction()">M-</button>
+            <button class="calc-button btn-function small-text" onclick="memoryPlusFunction()">M+</button>
+            <button class="calc-button btn-function large-text" onclick="operatorFunction('÷')">÷</button>
+            
+            <!-- Row 4 -->
+            <button class="calc-button btn-function" onclick="plusMinusFunction()">+/-</button>
+            <button class="calc-button btn-number large-text" onclick="numberInput('7')">7</button>
+            <button class="calc-button btn-number large-text" onclick="numberInput('8')">8</button>
+            <button class="calc-button btn-number large-text" onclick="numberInput('9')">9</button>
+            <button class="calc-button btn-function large-text" onclick="operatorFunction('×')">×</button>
+            
+            <!-- Row 5 -->
+            <button class="calc-button btn-clear" onclick="clearFunction()">C</button>
+            <button class="calc-button btn-number large-text" onclick="numberInput('4')">4</button>
+            <button class="calc-button btn-number large-text" onclick="numberInput('5')">5</button>
+            <button class="calc-button btn-number large-text" onclick="numberInput('6')">6</button>
+            <button class="calc-button btn-function large-text" onclick="operatorFunction('-')">-</button>
+            
+            <!-- Row 6 -->
+            <button class="calc-button btn-ac" onclick="allClearFunction()">AC</button>
+            <button class="calc-button btn-number large-text" onclick="numberInput('1')">1</button>
+            <button class="calc-button btn-number large-text" onclick="numberInput('2')">2</button>
+            <button class="calc-button btn-number large-text" onclick="numberInput('3')">3</button>
+            <button class="calc-button btn-equals large-text" onclick="operatorFunction('+')">+</button>
+            
+            <!-- Row 7 -->
+            <button class="calc-button btn-number large-text" onclick="numberInput('0')">0</button>
+            <button class="calc-button btn-number" onclick="numberInput('00')">00</button>
+            <button class="calc-button btn-number large-text" onclick="decimalFunction()">.</button>
+            <button class="calc-button btn-equals large-text" onclick="equalsFunction()">=</button>
+        </div>
+    </div>
+
+    <script>
+        // Calculator State
+        let displayValue = '0';
+        let firstOperand = null;
+        let operator = null;
+        let waitingForNewOperand = false;
+        let memory = 0;
+        let grandTotal = 0;
+        let taxRate = 10; // Default 10%
+        let shouldResetDisplay = false;
+
+        // Update Display Function
+        function updateDisplay() {
+            const display = document.getElementById('display');
+            const memoryIndicator = document.getElementById('memory-indicator');
+            
+            // Format number properly
+            let formattedValue = displayValue;
+            
+            // Handle long numbers
+            if (formattedValue.length > 12) {
+                if (formattedValue.includes('.')) {
+                    let parts = formattedValue.split('.');
+                    let integerPart = parts[0];
+                    let decimalPart = parts[1];
+                    
+                    if (integerPart.length > 10) {
+                        formattedValue = parseFloat(formattedValue).toExponential(6);
+                    } else {
+                        let maxDecimal = 12 - integerPart.length - 1;
+                        formattedValue = parseFloat(formattedValue).toFixed(Math.max(0, maxDecimal));
+                    }
+                } else {
+                    if (formattedValue.length > 12) {
+                        formattedValue = parseFloat(formattedValue).toExponential(6);
+                    }
+                }
+            }
+            
+            // Add commas for readability
+            if (!formattedValue.includes('e') && !formattedValue.includes('.')) {
+                formattedValue = parseInt(formattedValue).toLocaleString();
+            }
+            
+            display.textContent = formattedValue;
+            
+            // Show memory indicator
+            memoryIndicator.style.display = memory !== 0 ? 'block' : 'none';
+        }
+
+        // Add button press animation
+        function animateButton(event) {
+            event.target.classList.add('pressed');
+            setTimeout(() => {
+                event.target.classList.remove('pressed');
+            }, 150);
+        }
+
+        // Number Input Function
+        function numberInput(num) {
+            if (waitingForNewOperand) {
+                displayValue = num;
+                waitingForNewOperand = false;
+            } else {
+                if (shouldResetDisplay) {
+                    displayValue = num;
+                    shouldResetDisplay = false;
+                } else {
+                    displayValue = displayValue === '0' ? num : displayValue + num;
+                }
+            }
+            updateDisplay();
+        }
+
+        // Decimal Function
+        function decimalFunction() {
+            if (waitingForNewOperand) {
+                displayValue = '0.';
+                waitingForNewOperand = false;
+            } else if (shouldResetDisplay) {
+                displayValue = '0.';
+                shouldResetDisplay = false;
+            } else if (displayValue.indexOf('.') === -1) {
+                displayValue += '.';
+            }
+            updateDisplay();
+        }
+
+        // Operator Function
+        function operatorFunction(nextOperator) {
+            const inputValue = parseFloat(displayValue.replace(/,/g, ''));
+
+            if (firstOperand === null) {
+                firstOperand = inputValue;
+            } else if (operator) {
+                const currentValue = firstOperand || 0;
+                const newValue = performCalculation(currentValue, inputValue, operator);
+
+                displayValue = String(newValue);
+                firstOperand = newValue;
+            }
+
+            waitingForNewOperand = true;
+            operator = nextOperator;
+            updateDisplay();
+        }
+
+        // Perform Calculation Function
+        function performCalculation(firstOperand, secondOperand, operator) {
+            switch (operator) {
+                case '+':
+                    return firstOperand + secondOperand;
+                case '-':
+                    return firstOperand - secondOperand;
+                case '×':
+                    return firstOperand * secondOperand;
+                case '÷':
+                    if (secondOperand === 0) {
+                        alert('Cannot divide by zero!');
+                        return firstOperand;
+                    }
+                    return firstOperand / secondOperand;
+                default:
+                    return secondOperand;
+            }
+        }
+
+        // Equals Function
+        function equalsFunction() {
+            const inputValue = parseFloat(displayValue.replace(/,/g, ''));
+
+            if (firstOperand !== null && operator) {
+                const newValue = performCalculation(firstOperand, inputValue, operator);
+                displayValue = String(newValue);
+                firstOperand = null;
+                operator = null;
+                waitingForNewOperand = true;
+            }
+            updateDisplay();
+        }
+
+        // Clear Function
+        function clearFunction() {
+            displayValue = '0';
+            updateDisplay();
+        }
+
+        // All Clear Function
+        function allClearFunction() {
+            displayValue = '0';
+            firstOperand = null;
+            operator = null;
+            waitingForNewOperand = false;
+            shouldResetDisplay = false;
+            updateDisplay();
+        }
+
+        // Plus/Minus Function
+        function plusMinusFunction() {
+            const currentValue = parseFloat(displayValue.replace(/,/g, ''));
+            displayValue = String(currentValue * -1);
+            updateDisplay();
+        }
+
+        // Percent Function
+        function percentFunction() {
+            const currentValue = parseFloat(displayValue.replace(/,/g, ''));
+            if (firstOperand !== null && operator) {
+                // Calculate percentage of first operand
+                if (operator === '+' || operator === '-') {
+                    displayValue = String((firstOperand * currentValue) / 100);
+                } else {
+                    displayValue = String(currentValue / 100);
+                }
+            } else {
+                displayValue = String(currentValue / 100);
+            }
+            updateDisplay();
+        }
+
+        // Square Root Function
+        function sqrtFunction() {
+            const currentValue = parseFloat(displayValue.replace(/,/g, ''));
+            if (currentValue < 0) {
+                alert('Cannot calculate square root of negative number!');
+                return;
+            }
+            displayValue = String(Math.sqrt(currentValue));
+            shouldResetDisplay = true;
+            updateDisplay();
+        }
+
+        // Backspace Function
+        function backspaceFunction() {
+            if (displayValue.length > 1) {
+                displayValue = displayValue.slice(0, -1);
+            } else {
+                displayValue = '0';
+            }
+            updateDisplay();
+        }
+
+        // Memory Functions
+        function memoryClearFunction() {
+            memory = 0;
+            updateDisplay();
+        }
+
+        function memoryRecallFunction() {
+            displayValue = String(memory);
+            shouldResetDisplay = true;
+            updateDisplay();
+        }
+
+        function memoryPlusFunction() {
+            const currentValue = parseFloat(displayValue.replace(/,/g, ''));
+            memory += currentValue;
+            shouldResetDisplay = true;
+            updateDisplay();
+        }
+
+        function memoryMinusFunction() {
+            const currentValue = parseFloat(displayValue.replace(/,/g, ''));
+            memory -= currentValue;
+            shouldResetDisplay = true;
+            updateDisplay();
+        }
+
+        // Tax Functions
+        function taxFunction(type) {
+            const currentValue = parseFloat(displayValue.replace(/,/g, ''));
+            let result;
+            
+            if (type === 'plus') {
+                result = currentValue * (1 + taxRate / 100);
+            } else {
+                result = currentValue / (1 + taxRate / 100);
+            }
+            
+            displayValue = String(result);
+            shouldResetDisplay = true;
+            updateDisplay();
+        }
+
+        // Mode Function (Set Tax Rate)
+        function modeFunction() {
+            const newRate = prompt(`Current tax rate: ${taxRate}%\nEnter new tax rate:`);
+            if (newRate !== null && !isNaN(newRate) && newRate >= 0) {
+                taxRate = parseFloat(newRate);
+                alert(`Tax rate set to: ${taxRate}%`);
+            }
+        }
+
+        // Grand Total Function
+        function grandTotalFunction() {
+            const currentValue = parseFloat(displayValue.replace(/,/g, ''));
+            grandTotal += currentValue;
+            displayValue = String(grandTotal);
+            shouldResetDisplay = true;
+            updateDisplay();
+        }
+
+        // Add event listeners for button animations
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('calc-button')) {
+                animateButton(event);
+            }
+        });
+
+        // Keyboard Support
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            
+            if (key >= '0' && key <= '9') {
+                numberInput(key);
+            } else if (key === '.') {
+                decimalFunction();
+            } else if (key === '+') {
+                operatorFunction('+');
+            } else if (key === '-') {
+                operatorFunction('-');
+            } else if (key === '*') {
+                operatorFunction('×');
+            } else if (key === '/') {
+                event.preventDefault();
+                operatorFunction('÷');
+            } else if (key === 'Enter' || key === '=') {
+                event.preventDefault();
+                equalsFunction();
+            } else if (key === 'Escape') {
+                allClearFunction();
+            } else if (key === 'Delete') {
+                clearFunction();
+            } else if (key === 'Backspace') {
+                backspaceFunction();
+            } else if (key === '%') {
+                percentFunction();
+            }
+        });
+
+        // Initialize display
+        updateDisplay();
+
+        // Test functions to verify everything works
+        console.log('Calculator initialized successfully!');
+        console.log('Test: 5 + 3 =', performCalculation(5, 3, '+'));
+        console.log('Test: 10 - 4 =', performCalculation(10, 4, '-'));
+        console.log('Test: 6 × 7 =', performCalculation(6, 7, '×'));
+        console.log('Test: 15 ÷ 3 =', performCalculation(15, 3, '÷'));
+    </script>
+</body>
+</html>
